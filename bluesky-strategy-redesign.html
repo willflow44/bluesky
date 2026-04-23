@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blue Sky Strategy | Making Change Happen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Neue+Haas+Grotesk+Display+Pro:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sky: #0A1628;
+    --sky-mid: #0E2040;
+    --horizon: #C8A96E;
+    --cloud: #F0EDE6;
+    --mist: #8A9BB0;
+    --white: #FAFAF8;
+    --accent: #C8A96E;
+    --dark: #060E1A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--sky);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(6,14,26,0.9) 0%, transparent 100%);
+    backdrop-filter: blur(0px);
+  }
+  .nav-logo {
+    height: 42px;
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+  }
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--mist);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 80%, rgba(14,32,64,0.8) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 100% at 50% 110%, #0A2550 0%, var(--sky) 60%);
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px;
+  }
+  /* Atmospheric sky gradient bands */
+  .hero-sky {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(
+      to top,
+      rgba(200,169,110,0.06) 0%,
+      rgba(100,130,200,0.04) 30%,
+      transparent 70%
+    );
+  }
+  .hero-stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    width: 1px; height: 1px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 4s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.8; }
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 4rem;
+    max-width: 1200px;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 8vw, 9rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-desc {
+    max-width: 520px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(240,237,230,0.7);
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem;
+    left: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--mist);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+  .hero-scroll-line {
+    width: 60px;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: expandLine 1.5s 1.3s forwards;
+    transform: scaleX(0);
+  }
+  @keyframes expandLine {
+    to { transform: scaleX(1); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stats Wheel */
+  .stats-section {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    background: var(--dark);
+    border-top: 1px solid rgba(200,169,110,0.15);
+    border-bottom: 1px solid rgba(200,169,110,0.15);
+  }
+  .stats-track-wrap {
+    display: flex;
+    overflow: hidden;
+    padding: 2.5rem 0;
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+  .stats-track {
+    display: flex;
+    gap: 0;
+    animation: scrollLeft 18s linear infinite;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .stats-track:hover { animation-play-state: paused; }
+  @keyframes scrollLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    padding: 0 3.5rem;
+    border-right: 1px solid rgba(200,169,110,0.2);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.4rem;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mist);
+    max-width: 120px;
+    line-height: 1.5;
+  }
+  .stat-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* Section shared */
+  section { position: relative; }
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  /* Intro section */
+  .intro {
+    padding: 10rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .intro-body {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: rgba(240,237,230,0.75);
+  }
+  .intro-body strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+  .intro-line {
+    width: 1px;
+    height: 120px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    margin-top: 3rem;
+    opacity: 0.6;
+  }
+
+  /* Services */
+  .services {
+    padding: 8rem 4rem;
+    background: var(--sky-mid);
+    position: relative;
+    overflow: hidden;
+  }
+  .services::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(200,169,110,0.4), transparent);
+  }
+  .services-header {
+    max-width: 1400px;
+    margin: 0 auto 6rem;
+  }
+  .services-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid rgba(200,169,110,0.15);
+  }
+  .service-card {
+    padding: 3.5rem;
+    border-right: 1px solid rgba(200,169,110,0.15);
+    position: relative;
+    transition: background 0.4s ease;
+  }
+  .service-card:last-child { border-right: none; }
+  .service-card:hover { background: rgba(200,169,110,0.04); }
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.2);
+    line-height: 1;
+    margin-bottom: 2rem;
+  }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 2rem;
+    color: var(--white);
+  }
+  .service-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .service-items li {
+    font-size: 0.9rem;
+    color: var(--mist);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    line-height: 1.4;
+  }
+  .service-items li::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--accent);
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  /* Team */
+  .team {
+    padding: 10rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .team-header { margin-bottom: 6rem; }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4rem;
+  }
+  .team-card {
+    position: relative;
+  }
+  .team-img-wrap {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    aspect-ratio: 3/4;
+    background: var(--sky-mid);
+  }
+  .team-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(6,14,26,0.7) 0%, transparent 50%);
+  }
+  .team-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%) contrast(1.05);
+    transition: transform 0.6s ease, filter 0.4s ease;
+  }
+  .team-card:hover .team-img-wrap img {
+    transform: scale(1.04);
+    filter: grayscale(0%) contrast(1.05);
+  }
+  .team-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--sky-mid), var(--dark));
+  }
+  .team-initials {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: var(--accent);
+    opacity: 0.5;
+  }
+  .team-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+  }
+  .team-role {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .team-bio {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--mist);
+  }
+
+  /* Work examples */
+  .work {
+    padding: 8rem 4rem;
+    background: var(--dark);
+    position: relative;
+  }
+  .work::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(200,169,110,0.4), transparent);
+  }
+  .work-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .work-header { margin-bottom: 5rem; }
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .work-item {
+    background: var(--sky-mid);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .work-item:hover { background: rgba(14,32,64,0.9); }
+  .work-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+  }
+  .work-item:hover::before { width: 100%; }
+  .work-client {
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+  .work-desc {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--mist);
+  }
+
+  /* Contact */
+  .contact {
+    padding: 10rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: start;
+  }
+  .contact-body {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: rgba(240,237,230,0.7);
+    margin-top: 2rem;
+  }
+  .contact-details {
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .contact-details p {
+    font-size: 0.85rem;
+    color: var(--mist);
+    letter-spacing: 0.04em;
+  }
+  .contact-details a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .contact-details strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+  .contact-right {
+    padding-top: 4rem;
+  }
+  .contact-address {
+    border-left: 1px solid rgba(200,169,110,0.3);
+    padding-left: 2.5rem;
+    margin-bottom: 3rem;
+  }
+  .contact-address p {
+    font-size: 0.9rem;
+    line-height: 2;
+    color: var(--mist);
+  }
+  .contact-address .addr-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+  }
+  .socials {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+  .socials a {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    border-bottom: 1px solid rgba(200,169,110,0.2);
+    padding-bottom: 4px;
+  }
+  .socials a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Footer */
+  footer {
+    padding: 3rem 4rem;
+    border-top: 1px solid rgba(200,169,110,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer p {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: rgba(138,155,176,0.5);
+  }
+  footer img {
+    height: 28px;
+    filter: brightness(0) invert(1);
+    opacity: 0.35;
+  }
+
+  /* Divider */
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+    margin: 2rem 0;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Horizon line effect on hero */
+  .horizon-line {
+    position: absolute;
+    bottom: 25%;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent 5%, rgba(200,169,110,0.12) 30%, rgba(200,169,110,0.2) 50%, rgba(200,169,110,0.12) 70%, transparent 95%);
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Nav -->
+<nav>
+  <img src="https://blueskystrategy.co.uk/wp-content/uploads/2021/05/logoadjustedbs.png" alt="Blue Sky Strategy" class="nav-logo">
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-sky"></div>
+  <div class="hero-stars" id="stars"></div>
+  <div class="horizon-line"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Blue Sky Strategy · Est. 2018</p>
+    <h1 class="hero-title">Making<br><em>change</em><br>happen.</h1>
+    <p class="hero-desc">Expert communications consultancy with over 50 years of combined experience across commercial, creative and political sectors.</p>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- Stats Ticker -->
+<div class="stats-section">
+  <div class="stats-track-wrap">
+    <div class="stats-track" id="statTrack">
+      <!-- items injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Intro -->
+<section>
+  <div class="intro reveal">
+    <div>
+      <p class="section-label">Who we are</p>
+      <h2 class="section-title">Communications<br>as a <em>craft</em></h2>
+      <div class="divider"></div>
+    </div>
+    <div>
+      <p class="intro-body">Times are changing. People now rely on <strong>personal referral</strong> and <strong>online news sources</strong> significantly more than traditional broadcast media or advertising.</p>
+      <p class="intro-body" style="margin-top:1.5rem;">With over 50 years' communications, creative and campaign experience, across commercial, creative and political sectors, Blue Sky offers <strong>expert communications consultancy</strong>. Whether it's for a cause, political party, campaign or commercial enterprise — we can help.</p>
+      <div class="intro-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="services" id="services">
+  <div class="services-header reveal">
+    <p class="section-label">Full service</p>
+    <h2 class="section-title">Everything you <em>need</em></h2>
+  </div>
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-name">Strategy</div>
+      <ul class="service-items">
+        <li>Strategy & Messaging</li>
+        <li>Reporting & Analytics</li>
+        <li>Influencer Network Building</li>
+        <li>Media Monitoring</li>
+        <li>Competitor & Community Research</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-name">Creative & Comms</div>
+      <ul class="service-items">
+        <li>Brand Development</li>
+        <li>Graphic Design</li>
+        <li>Animation</li>
+        <li>Video Production & Editing</li>
+        <li>Web Design & Development</li>
+        <li>Communications & PR</li>
+        <li>Events Organisation</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-name">Management</div>
+      <ul class="service-items">
+        <li>Online Campaign Setup & Management</li>
+        <li>NationBuilder Integration</li>
+        <li>SEO</li>
+        <li>Facebook Microtargeting</li>
+        <li>Web Geofencing</li>
+        <li>YouTube Advertising</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section id="team">
+  <div class="team">
+    <div class="team-header reveal">
+      <p class="section-label">Who are we</p>
+      <h2 class="section-title">The <em>minds</em> behind<br>the strategy</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-img-wrap">
+          <img src="https://blueskystrategy.co.uk/wp-content/uploads/2021/05/rrwebbw.jpg" alt="Rebecca Ryan" onerror="this.style.display='none';this.parentElement.querySelector('.team-placeholder').style.display='flex'">
+          <div class="team-placeholder" style="display:none;"><span class="team-initials">RR</span></div>
+        </div>
+        <div class="team-name">Rebecca Ryan</div>
+        <div class="team-role">Managing Director</div>
+        <p class="team-bio">Rebecca chalked up over 20 years experience in campaign communication management, both agency and client side, before setting up Blue Sky Strategy in 2018.</p>
+      </div>
+      <div class="team-card reveal" style="transition-delay:0.15s">
+        <div class="team-img-wrap">
+          <img src="https://blueskystrategy.co.uk/wp-content/uploads/2021/05/helenpic.jpeg" alt="Helen Mayer" onerror="this.style.display='none';this.parentElement.querySelector('.team-placeholder').style.display='flex'">
+          <div class="team-placeholder" style="display:none;"><span class="team-initials">HM</span></div>
+        </div>
+        <div class="team-name">Helen Mayer</div>
+        <div class="team-role">Strategy Director</div>
+        <p class="team-bio">Helen has 20 years experience working in and around Westminster on national and local campaigns, across the political spectrum.</p>
+      </div>
+      <div class="team-card reveal" style="transition-delay:0.3s">
+        <div class="team-img-wrap">
+          <img src="https://blueskystrategy.co.uk/wp-content/uploads/2021/05/willphoto.png" alt="Will Flower" onerror="this.style.display='none';this.parentElement.querySelector('.team-placeholder').style.display='flex'">
+          <div class="team-placeholder" style="display:none;"><span class="team-initials">WF</span></div>
+        </div>
+        <div class="team-name">Will Flower</div>
+        <div class="team-role">Senior Campaign Executive</div>
+        <p class="team-bio">A dedicated campaign professional bringing sharp digital expertise and creative strategy to every project.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Work -->
+<section class="work" id="work">
+  <div class="work-inner">
+    <div class="work-header reveal">
+      <p class="section-label">Example work</p>
+      <h2 class="section-title">Campaigns that <em>moved</em><br>the needle</h2>
+    </div>
+    <div class="work-grid">
+      <div class="work-item reveal">
+        <div class="work-client">Global Vision UK</div>
+        <p class="work-desc">Launched a daily lunchtime political briefing that rapidly gained subscribers, establishing Global Vision as a leading voice in policy commentary with significant reach across Westminster networks.</p>
+      </div>
+      <div class="work-item reveal" style="transition-delay:0.1s">
+        <div class="work-client">Free Market Conservatives</div>
+        <p class="work-desc">Built a coordinated social media presence supporting the launch of the Free Speech Union, mobilising online audiences and generating national media attention through strategic Twitter amplification.</p>
+      </div>
+      <div class="work-item reveal" style="transition-delay:0.2s">
+        <div class="work-client">Trade & Policy</div>
+        <p class="work-desc">Led communications strategy positioning the UK's post-Brexit trade opportunities, crafting narratives around US, Australian, New Zealand and Japanese partnerships during a pivotal moment in British politics.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="contact">
+    <div class="reveal">
+      <p class="section-label">Get in touch</p>
+      <h2 class="section-title">Discreet.<br><em>Effective.</em><br>Strategic.</h2>
+      <p class="contact-body">In politics, discretion is key. If you would like to know more about our team or our recent projects, please get in touch.</p>
+      <div class="contact-details">
+        <strong>Rebecca Ryan, Founder & CEO</strong>
+        <a href="mailto:rebecca@blueskystrategy.co.uk">rebecca@blueskystrategy.co.uk</a>
+      </div>
+    </div>
+    <div class="contact-right reveal" style="transition-delay:0.2s">
+      <div class="contact-address">
+        <p class="addr-name">Blue Sky Strategy Ltd</p>
+        <p>16 Old Queen Street</p>
+        <p>Westminster</p>
+        <p>London</p>
+        <p>SW1H 9HP</p>
+      </div>
+      <div class="socials">
+        <a href="http://twitter.com/blueskycomms" target="_blank">Twitter</a>
+        <a href="https://www.linkedin.com/company/blueskystrategyltd/" target="_blank">LinkedIn</a>
+        <a href="https://www.facebook.com/BlueSkyStrategyLtd" target="_blank">Facebook</a>
+        <a href="https://blueskystrategy.co.uk/privacy-policies/" target="_blank">Privacy</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <img src="https://blueskystrategy.co.uk/wp-content/uploads/2021/05/logoadjustedbs.png" alt="Blue Sky Strategy">
+  <p>© 2025 Blue Sky Strategy Ltd · Westminster, London</p>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '16px'; cursor.style.height = '16px';
+    ring.style.width = '56px'; ring.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '8px'; cursor.style.height = '8px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+  });
+});
+
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 60 + '%';
+  s.style.opacity = Math.random() * 0.6 + 0.1;
+  s.style.animationDelay = Math.random() * 4 + 's';
+  s.style.animationDuration = (Math.random() * 3 + 3) + 's';
+  s.style.width = s.style.height = (Math.random() < 0.2 ? '2px' : '1px');
+  starsEl.appendChild(s);
+}
+
+// Stats ticker
+const stats = [
+  { num: '1.4 Million', label: 'Followers' },
+  { num: '56 Million', label: 'Impressions' },
+  { num: '1 Billion', label: 'Views' },
+];
+const track = document.getElementById('statTrack');
+// Duplicate for seamless loop
+const allStats = [...stats, ...stats, ...stats, ...stats];
+allStats.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'stat-item';
+  el.innerHTML = `
+    <div>
+      <div class="stat-number">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+    <div class="stat-dot"></div>
+  `;
+  track.appendChild(el);
+});
+// Clone for infinite scroll
+const clone = track.cloneNode(true);
+track.parentElement.appendChild(clone);
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Parallax hero
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const heroContent = document.querySelector('.hero-content');
+  if (heroContent) heroContent.style.transform = `translateY(${y * 0.35}px)`;
+  const heroStars = document.querySelector('.hero-stars');
+  if (heroStars) heroStars.style.transform = `translateY(${y * 0.15}px)`;
+});
+</script>
+</body>
+</html>
